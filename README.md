@@ -187,6 +187,8 @@ Key pages:
 - [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger?utm_source=github&utm_medium=readme)
 - [Architecture](https://wacrm.tech/docs/architecture?utm_source=github&utm_medium=readme)
 - [Troubleshooting](https://wacrm.tech/docs/troubleshooting?utm_source=github&utm_medium=readme)
+- [Deploy on Cloudflare Workers](./docs/cloudflare.md) — OpenNext adapter,
+  Workers Paid plan, secrets, and the built-in Cron Trigger for automations
 - [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md)
   — what each "Save Configuration" error means, and the Meta code /
   trace id to quote to Meta support

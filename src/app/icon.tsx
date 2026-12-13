@@ -8,7 +8,8 @@ import { ImageResponse } from "next/og";
 // This route takes precedence over src/app/favicon.ico, which is the
 // Next.js default and can stay on disk harmlessly (or be removed).
 
-export const runtime = "edge";
+// No `runtime = "edge"` here: the OpenNext Cloudflare adapter only
+// supports the Node.js runtime, and the icon renders fine on Node.
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
