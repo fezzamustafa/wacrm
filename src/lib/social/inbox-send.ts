@@ -103,7 +103,13 @@ export async function sendSocialInboxMessage(
 ): Promise<{ messageId: string; whatsappMessageId: string }> {
   const { outbound, persistedText } = await buildInboxOutbound(db, accountId, params)
 
-  const mid = await deliverSocialOutbound(db, { accountId, channel, contact, outbound })
+  // social_channels is server-only: the dashboard passes an RLS-scoped
+  // client here, which cannot read the Page token, so look it up as admin.
+  const mid = await deliverSocialOutbound(
+    db,
+    { accountId, channel, contact, outbound },
+    { channelDb: supabaseAdmin() },
+  )
 
   const { data: messageRecord, error: msgError } = await db
     .from('messages')

@@ -89,6 +89,19 @@ describe('deliverSocialOutbound', () => {
     ).rejects.toMatchObject({ code: 'channel_not_configured' })
   })
 
+  it('reads the channel through channelDb when the caller db is RLS-scoped', async () => {
+    const userDb = createFakeDb({ social_channels: [] })
+    const adminDb = createFakeDb({ social_channels: [channelRow()] })
+    const send = vi.fn().mockResolvedValue('mid.1')
+    const mid = await deliverSocialOutbound(
+      userDb as never,
+      { accountId: 'acc-1', channel: 'messenger', contact: { id: 'c', messenger_psid: 'p' }, outbound: { kind: 'text', text: 'x' } },
+      { send, channelDb: adminDb as never },
+    )
+    expect(mid).toBe('mid.1')
+    expect(send).toHaveBeenCalledOnce()
+  })
+
   it('explains the 24-hour window error', async () => {
     const db = createFakeDb({ social_channels: [channelRow()] })
     const send = vi.fn().mockRejectedValue(
