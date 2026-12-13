@@ -25,6 +25,18 @@ describe('lookupPage', () => {
     expect((await lookupPage({ pageId: '111', token: 'PAGE_TOKEN' }, f)).pageAccessToken).toBe('PAGE_TOKEN')
   })
 
+  it('falls back to /me/accounts when /{page-id} needs pages_read_engagement', async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(json({ error: { message: 'requires pages_read_engagement', code: 100 } }, 400))
+      .mockResolvedValueOnce(
+        json({ data: [{ id: '222', name: 'Other' }, { id: '111', name: 'Richworks', access_token: 'PAGE', instagram_business_account: { id: '1784' } }] }),
+      )
+    const page = await lookupPage({ pageId: '111', token: 'USER' }, f)
+    expect(page).toMatchObject({ pageId: '111', pageAccessToken: 'PAGE', instagram: { id: '1784' } })
+    expect(f.mock.calls[1][0]).toContain('/me/accounts')
+  })
+
   it('throws a MetaApiError with Meta\'s code', async () => {
     const f = vi.fn().mockResolvedValue(json({ error: { message: 'bad token', code: 190 } }, 400))
     await expect(lookupPage({ pageId: '1', token: 't' }, f)).rejects.toMatchObject({ code: 190 })
