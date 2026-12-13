@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
+import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { usePresence } from "@/hooks/use-presence";
@@ -1032,7 +1033,11 @@ export function MessageThread({
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
             <p className="truncate text-xs text-muted-foreground">
-              {contactHandle(contact)}
+              {conversation.channel && conversation.channel !== "whatsapp" ? (
+                <ChannelBadge channel={conversation.channel} showLabel />
+              ) : (
+                contactHandle(contact)
+              )}
             </p>
           </div>
           {/* Session timer badge — hidden on the narrowest phones so

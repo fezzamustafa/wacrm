@@ -116,6 +116,11 @@ export interface Contact {
   /** WhatsApp username without the leading @. Display only: usernames
    *  are user-changeable, so they must never key a contact. */
   wa_username?: string | null;
+  /** Messenger Page-scoped id (migration 071). */
+  messenger_psid?: string | null;
+  /** Instagram-scoped id (migration 071). */
+  instagram_igsid?: string | null;
+  instagram_username?: string | null;
   name?: string;
   email?: string;
   company?: string;
@@ -198,6 +203,8 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** Channel the thread runs on (migration 071). Absent = 'whatsapp'. */
+  channel?: 'whatsapp' | 'messenger' | 'instagram';
 }
 
 // ============================================================
