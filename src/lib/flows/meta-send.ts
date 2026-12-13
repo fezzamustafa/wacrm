@@ -16,6 +16,8 @@ import {
   sendWithPhoneVariants,
 } from '@/lib/whatsapp/engine-send'
 import { supabaseAdmin } from './admin-client'
+import { engineSendSocialIfNeeded } from '@/lib/social/send'
+import type { SocialOutbound } from '@/lib/social/types'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -64,8 +66,15 @@ async function engineSendBase(
     row: Record<string, unknown>
     lastMessageText: string
   },
+  // Same message for a Messenger / Instagram conversation (migration 071).
+  social?: SocialOutbound,
 ): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
+
+  if (social) {
+    const sent = await engineSendSocialIfNeeded(db, args, social, message)
+    if (sent) return sent
+  }
 
   const recipient = await resolveEngineRecipient(db, args)
 
@@ -136,6 +145,7 @@ export async function engineSendText(
       },
       lastMessageText: args.text,
     }),
+    { kind: 'text', text: args.text },
   )
 }
 
@@ -190,6 +200,7 @@ export async function engineSendMedia(
         lastMessageText: preview,
       }
     },
+    { kind: 'media', mediaKind: args.kind, url: args.link, caption: args.caption },
   )
 }
 
@@ -307,5 +318,20 @@ async function sendInteractiveViaMeta(
         lastMessageText: input.bodyText,
       }
     },
+    input.kind === 'buttons'
+      ? {
+          kind: 'buttons',
+          body: input.bodyText,
+          header: input.headerText,
+          footer: input.footerText,
+          buttons: input.buttons,
+        }
+      : {
+          kind: 'list',
+          body: input.bodyText,
+          header: input.headerText,
+          footer: input.footerText,
+          sections: input.sections,
+        },
   )
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { createClient } from "@/lib/supabase/client";
 import {
   CONVERSATION_SELECT,
@@ -487,7 +488,7 @@ function ConversationItem({
       )}
     >
       {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
         {contact?.avatar_url ? (
           <img
             src={contact.avatar_url}
@@ -496,6 +497,12 @@ function ConversationItem({
           />
         ) : (
           initials
+        )}
+        {conversation.channel && conversation.channel !== "whatsapp" && (
+          <ChannelBadge
+            channel={conversation.channel}
+            className="absolute -bottom-0.5 -right-0.5"
+          />
         )}
       </div>
 

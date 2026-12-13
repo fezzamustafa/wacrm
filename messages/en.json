@@ -2019,7 +2019,8 @@
       "deals": "Deals & currency",
       "inbox": "Inbox",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "channels": "Messenger & Instagram"
     },
     "groups": {
       "account": "Account",
@@ -2303,6 +2304,34 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "social": {
+      "title": "Messenger & Instagram",
+      "description": "Receive and reply to Facebook Messenger and Instagram DMs in the same Inbox as WhatsApp. Automations, Flows and the AI agent work on all three.",
+      "loading": "Loading…",
+      "loadFailed": "Could not load the channel settings.",
+      "adminOnly": "Only admins can connect Messenger and Instagram.",
+      "connectedTitle": "Connected channels",
+      "connectTitle": "Connect your Facebook Page",
+      "reconnectTitle": "Reconnect or change Page",
+      "connectDesc": "Paste your Facebook Page ID and a token. If an Instagram professional account is linked to the Page, it is connected too.",
+      "pageId": "Facebook Page ID",
+      "token": "Page access token or system user token",
+      "tokenHint": "Needs pages_messaging, pages_manage_metadata, pages_show_list, and for Instagram: instagram_basic, instagram_manage_messages. Stored encrypted.",
+      "connect": "Connect",
+      "connectFailed": "Could not connect the Page.",
+      "connectedBoth": "Messenger and Instagram connected.",
+      "connectedMessengerOnly": "Messenger connected. No Instagram account is linked to this Page.",
+      "disconnect": "Disconnect",
+      "disconnected": "Channel disconnected.",
+      "disconnectFailed": "Could not disconnect.",
+      "webhookTitle": "Webhook for the Meta app",
+      "webhookDesc": "In your Meta app, set this callback URL and verify token for both the Page (Messenger) webhook and the Instagram webhook.",
+      "callbackUrl": "Callback URL",
+      "verifyToken": "Verify token",
+      "webhookFields": "Subscribe to the fields: messages, messaging_postbacks, message_reads, message_deliveries, message_reactions.",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "SignupPage": {

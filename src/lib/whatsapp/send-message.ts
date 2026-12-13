@@ -43,6 +43,8 @@ import {
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
+import { socialChannelFor, SocialSendError } from '@/lib/social/send';
+import { sendSocialInboxMessage } from '@/lib/social/inbox-send';
 import {
   resolveTemplateRow,
   templateBodyParams,
@@ -237,6 +239,20 @@ export async function sendMessageToConversation(
   }
 
   const contact = conversation.contact;
+
+  // Messenger / Instagram conversation (fork addition, migration 071):
+  // hand off to the social sender and skip the WhatsApp plumbing below.
+  const socialChannel = socialChannelFor(conversation, contact);
+  if (socialChannel) {
+    try {
+      return await sendSocialInboxMessage(db, accountId, socialChannel, contact, params);
+    } catch (err) {
+      if (err instanceof SocialSendError) {
+        throw new SendMessageError(err.code, err.message, err.status);
+      }
+      throw err;
+    }
+  }
 
   // A contact is addressable by phone number OR by business-scoped user
   // ID. Meta withholds the phone number for a customer who has adopted

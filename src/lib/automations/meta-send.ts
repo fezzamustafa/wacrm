@@ -16,6 +16,8 @@ import {
   templateHeaderMediaUrl,
 } from '@/lib/whatsapp/template-body'
 import { supabaseAdmin } from './admin-client'
+import { engineSendSocialIfNeeded } from '@/lib/social/send'
+import type { SocialOutbound } from '@/lib/social/types'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -115,6 +117,12 @@ type SendInput =
 async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
 
+  // Messenger / Instagram conversation (migration 071). There are no
+  // templates on those channels, so a template step sends its rendered
+  // body as text (valid inside the 24-hour window).
+  const socialSent = await sendViaSocialIfNeeded(db, input)
+  if (socialSent) return socialSent
+
   const recipient = await resolveEngineRecipient(db, input)
 
   const { data: config, error: configErr } = await db
@@ -195,4 +203,35 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   })
 
   return { whatsapp_message_id: waMessageId }
+}
+
+async function sendViaSocialIfNeeded(
+  db: ReturnType<typeof supabaseAdmin>,
+  input: SendInput,
+): Promise<{ whatsapp_message_id: string } | null> {
+  const build = async (): Promise<SocialOutbound> => {
+    if (input.kind === 'text') return { kind: 'text', text: input.text }
+    const row = (
+      await resolveTemplateRow(db, input.accountId, input.templateName, input.language)
+    ).row
+    const text = templateContentText(row, input.params ?? [])
+    if (!text) {
+      throw new Error(
+        `Template "${input.templateName}" has no body text to send on Messenger / Instagram (WhatsApp templates don't exist there).`,
+      )
+    }
+    return { kind: 'text', text }
+  }
+  return engineSendSocialIfNeeded(db, input, build, (mid, outbound) => {
+    const text = outbound.kind === 'text' ? outbound.text : ''
+    return {
+      row: {
+        content_type: 'text',
+        content_text: text,
+        message_id: mid,
+        status: 'sent',
+      },
+      lastMessageText: text,
+    }
+  })
 }
