@@ -87,7 +87,17 @@ export async function deliverSocialOutbound(
     contact: SocialContactIdentity
     outbound: SocialOutbound
   },
-  deps: { send?: typeof sendSocialApiMessage; signLink?: typeof resolveMetaMediaLink } = {},
+  deps: {
+    send?: typeof sendSocialApiMessage
+    signLink?: typeof resolveMetaMediaLink
+    /**
+     * Client for the `social_channels` lookup. That table has no RLS
+     * policies (tokens are server-only), so an RLS-scoped user client
+     * (dashboard sends) sees no row: pass the service-role client.
+     * Defaults to `db`, which the engine paths already pass as admin.
+     */
+    channelDb?: SupabaseClient
+  } = {},
 ): Promise<string> {
   const send = deps.send ?? sendSocialApiMessage
   const signLink = deps.signLink ?? resolveMetaMediaLink
@@ -101,7 +111,7 @@ export async function deliverSocialOutbound(
     )
   }
 
-  const config = await loadSocialChannel(db, args.accountId, args.channel)
+  const config = await loadSocialChannel(deps.channelDb ?? db, args.accountId, args.channel)
   if (!config || config.status !== 'connected') {
     throw new SocialSendError(
       'channel_not_configured',

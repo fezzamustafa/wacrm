@@ -88,12 +88,17 @@ export async function lookupPage(
   const response = await fetchImpl(url, {
     headers: { Authorization: `Bearer ${args.token}` },
   })
-  if (!response.ok) throw await graphError(response, `Page lookup failed: ${response.status}`)
-  const data = (await response.json()) as {
-    id?: string
-    name?: string
-    access_token?: string
-    instagram_business_account?: { id?: string; username?: string; name?: string }
+  let data: PageNode
+  if (response.ok) {
+    data = (await response.json()) as PageNode
+  } else {
+    const err = await graphError(response, `Page lookup failed: ${response.status}`)
+    // Reading /{page-id} directly needs pages_read_engagement. A user /
+    // system-user token with only pages_show_list can still list its
+    // Pages (with their Page tokens) through /me/accounts, so try that.
+    const fromAccounts = await findInMyAccounts(args, fields, fetchImpl)
+    if (!fromAccounts) throw err
+    data = fromAccounts
   }
   const ig = data.instagram_business_account
   return {
@@ -103,6 +108,31 @@ export async function lookupPage(
     instagram: ig?.id
       ? { id: ig.id, username: ig.username ?? null, name: ig.name ?? null }
       : null,
+  }
+}
+
+interface PageNode {
+  id?: string
+  name?: string
+  access_token?: string
+  instagram_business_account?: { id?: string; username?: string; name?: string }
+}
+
+async function findInMyAccounts(
+  args: { pageId: string; token: string },
+  fields: string,
+  fetchImpl: FetchLike,
+): Promise<PageNode | null> {
+  try {
+    const url = `${metaApiBase()}/me/accounts?limit=100&fields=${encodeURIComponent(fields)}`
+    const response = await fetchImpl(url, {
+      headers: { Authorization: `Bearer ${args.token}` },
+    })
+    if (!response.ok) return null
+    const body = (await response.json()) as { data?: PageNode[] }
+    return body.data?.find((p) => p.id === args.pageId) ?? null
+  } catch {
+    return null
   }
 }
 
