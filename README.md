@@ -187,6 +187,8 @@ Key pages:
 - [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger?utm_source=github&utm_medium=readme)
 - [Architecture](https://wacrm.tech/docs/architecture?utm_source=github&utm_medium=readme)
 - [Troubleshooting](https://wacrm.tech/docs/troubleshooting?utm_source=github&utm_medium=readme)
+- [Deploy on Netlify](./docs/netlify.md) — pilot on the Free plan,
+  scheduled-function crons, and the credit budget
 - [Deploy on Cloudflare Workers](./docs/cloudflare.md) — OpenNext adapter,
   Workers Paid plan, secrets, and the built-in Cron Trigger for automations
 - [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md)

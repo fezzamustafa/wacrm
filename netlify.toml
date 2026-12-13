@@ -1,0 +1,19 @@
+# Netlify deploy (pilot). Next.js is handled by Netlify's OpenNext adapter,
+# which is added automatically; nothing to pin here. See docs/netlify.md.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Cron schedules (UTC). Each run is billed as Functions compute twice:
+# once for this scheduled function and once for the Next.js route it
+# calls. Kept deliberately sparse for the Free plan's 300 credits;
+# see docs/netlify.md before making them more frequent.
+[functions."cron-automations"]
+  schedule = "*/5 * * * *"
+
+[functions."cron-flows"]
+  schedule = "@hourly"
