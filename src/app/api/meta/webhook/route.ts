@@ -90,6 +90,12 @@ export async function POST(request: Request) {
   }
 
   const events = parseSocialWebhook(body)
+  // One line per delivery so "did Meta send anything?" is answerable
+  // from the function log (a successful store is otherwise silent).
+  const b = body as { object?: unknown; entry?: unknown[] } | null
+  console.info(
+    `[meta webhook] received object=${String(b?.object)} entries=${Array.isArray(b?.entry) ? b.entry.length : 0} events=${events.map((e) => `${e.channel}:${e.kind}`).join(',') || 'none'}`,
+  )
   if (events.length > 0) {
     after(async () => {
       const cache = new Map<string, SocialChannelRow | null>()

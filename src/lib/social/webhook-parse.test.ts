@@ -42,6 +42,26 @@ describe('parseSocialWebhook', () => {
     })
   })
 
+  it('accepts Instagram messages delivered in the changes shape', () => {
+    const [ev] = parseSocialWebhook({
+      object: 'instagram',
+      entry: [
+        {
+          id: IG,
+          time: 1,
+          changes: [
+            {
+              field: 'messages',
+              value: { sender: { id: 'igsid-1' }, recipient: { id: IG }, timestamp: 5, message: { mid: 'm_c', text: 'yo' } },
+            },
+            { field: 'comments', value: { id: 'c1', text: 'ignored' } },
+          ],
+        },
+      ],
+    })
+    expect(ev).toMatchObject({ channel: 'instagram', externalId: IG, senderId: 'igsid-1', kind: 'message', text: 'yo' })
+  })
+
   it('treats a quick reply payload like a button id', () => {
     const [ev] = parseSocialWebhook(
       page([

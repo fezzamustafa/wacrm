@@ -107,6 +107,15 @@ function parseMessaging(
   return null
 }
 
+const MESSAGING_CHANGE_FIELDS = new Set([
+  'messages',
+  'messaging_postbacks',
+  'message_reactions',
+  'messaging_seen',
+  'message_deliveries',
+  'message_reads',
+])
+
 export function parseSocialWebhook(body: any): SocialInboundEvent[] {
   const channel = channelForObject(body?.object)
   if (!channel || !Array.isArray(body?.entry)) return []
@@ -114,7 +123,17 @@ export function parseSocialWebhook(body: any): SocialInboundEvent[] {
   for (const entry of body.entry) {
     const externalId = str(entry?.id)
     if (!externalId) continue
-    const list = Array.isArray(entry.messaging) ? entry.messaging : []
+    const list: any[] = Array.isArray(entry.messaging) ? [...entry.messaging] : []
+    // Instagram can also deliver messaging events in the `changes` shape
+    // (`{ field: 'messages', value: { sender, recipient, message } }`),
+    // e.g. the dashboard's "Test" button; the value is a messaging item.
+    if (Array.isArray(entry.changes)) {
+      for (const change of entry.changes) {
+        if (MESSAGING_CHANGE_FIELDS.has(change?.field) && change?.value && typeof change.value === 'object') {
+          list.push(change.value)
+        }
+      }
+    }
     for (const m of list) {
       const ev = parseMessaging(channel, externalId, m)
       if (ev) events.push(ev)
